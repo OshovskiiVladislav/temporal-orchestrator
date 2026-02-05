@@ -1,0 +1,29 @@
+server:
+  port: 8097
+
+spring:
+  application:
+    name: media-forge-service
+  temporal:
+    connection:
+      target: ${TEMPORAL_TARGET:127.0.0.1:7233}
+    namespace: default
+    workers:
+      - task-queue: "video-tasks"
+        name: "VideoWorker"
+        activity-beans:
+          - mediaTaskActivityImpl
+      - task-queue: "audio-tasks"
+        name: "AudioWorker"
+        activity-beans:
+          - mediaTaskActivityImpl
+
+app:
+  media:
+    working-dir: "./temp_media/"
+
+logging:
+  level:
+    root: INFO
+    com.bad.company: DEBUG
+    io.temporal: WARN

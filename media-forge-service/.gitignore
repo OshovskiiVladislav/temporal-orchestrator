@@ -1,0 +1,30 @@
+### --- Global---
+.gradle/
+**/build/
+**/target/
+build/
+bin/
+
+### --- Gradle Wrapper ---
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+### --- IntelliJ IDEA ---
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/libraries/
+
+.DS_Store
+thumbs.db
+*.log
+*.tmp
+
+*.class
+*.jar
+*.war
+*.ear

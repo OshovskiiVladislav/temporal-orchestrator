@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package com.bad.company.media;
+
+option java_package = "com.bad.company.media.generated";
+option java_multiple_files = true;
+
+message DownloadRequest {
+  string url = 1;
+}
+
+message DownloadResponse {
+  string file_path = 1;
+}
+
+message WatermarkRequest {
+  string file_path = 1;
+}
+
+message TranscribeRequest {
+  string file_path = 1;
+}
+
+message TranscribeResponse {
+  string transcript = 1;
+}
+
+message UploadRequest {
+  string file_path = 1;
+}

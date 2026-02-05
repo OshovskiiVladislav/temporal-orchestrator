@@ -1,0 +1,109 @@
+info:
+  name: '@project.name@'
+  description: '@project.description@'
+  version: '@project.version@'
+  time: '@maven.build.timestamp@'
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ${info.name}
+
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_USER:admin}:${MONGO_PASSWORD:password}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DATABASE:workflow_db}?authSource=admin
+
+  temporal:
+    connection:
+      target: ${TEMPORAL_CLIENT_TARGET:localhost:7233}
+    namespace: ${TEMPORAL_CLIENT_NAMESPACE:default}
+    workers:
+      - task-queue: "coordinator-queue"
+        workflow-classes:
+          - com.bad.company.gateway.workflow.impl.VideoProcessingWorkflowImpl
+        activity-beans:
+          - workflowConfigServiceImpl
+      - task-queue: "video-queue"
+        workflow-classes:
+          - com.bad.company.gateway.workflow.impl.VideoProcessingWorkflowImpl
+      - task-queue: "audio-queue"
+        workflow-classes:
+          - com.bad.company.gateway.workflow.impl.AudioProcessingWorkflowImpl
+        capacity:
+          max-concurrent-workflow-task-execution-size: 20
+          max-concurrent-activity-execution-size: 20
+      - task-queue: pipeline-orchestrator
+        workflow-classes:
+          - com.bad.company.gateway.workflow.impl.GenericDagWorkflowImpl
+
+mongock:
+  migration-scan-package:
+    - com.bad.company.gateway.migration
+  enabled: true
+
+debug: false
+trace: false
+logging:
+  level:
+    io.temporal: info
+    io.temporal.spring: info
+    root: info
+    ru.rshbintech: info
+    io.mongock: DEBUG
+    org.springframework.data.mongodb: DEBUG
+  config: classpath:logback.xml
+
+springdoc:
+  api-docs:
+    resolve-schema-properties: true
+    path: /api
+  swagger-ui:
+    path: /api/doc
+    layout: BaseLayout
+    display-request-duration: true
+    show-extensions: true
+    show-common-extensions: true
+
+management:
+  endpoints:
+    web:
+      exposure.include:
+        - health
+        - loggers
+        - prometheus
+        - info
+        - mappings
+        - liquibase
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+    enabled-by-default: false
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+      show-components: always
+      group:
+        liveness.include: [ "*" ]
+        readiness.include: [ "*" ]
+    loggers.enabled: true
+    info.enabled: true
+    mappings.enabled: true
+    prometheus.enabled: true
+    metrics.enabled: false
+    beans.enabled: false
+    logfile.enabled: false
+    caches.enabled: false
+    conditions.enabled: false
+    configprops.enabled: false
+    threaddump.enabled: false
+    heapdump.enabled: false
+    auditevents.enabled: false
+    liquibase.enabled: true
+  health:
+    defaults.enabled: false
+    probes.enabled: true
+    ping.enabled: true
+  info.env.enabled: true

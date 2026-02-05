@@ -1,0 +1,81 @@
+openapi: 3.0.3
+
+info:
+  title: Coordinator API Service
+  description: API служит для запуска бизнес-процесса
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /api/v1/workflow/start:
+    post:
+      summary: PostWorkflowStart
+      description: Принимает UUID заявки и инициирует соответствующий процесс.
+      operationId: WorkflowStart
+      tags:
+        - Workflow
+      requestBody:
+        $ref: '#/components/requestBodies/WorkflowStartRequest'
+      responses:
+        '200':
+          description: Процесс успешно запущен
+        '400':
+          description: Ошибка валидации или конфликт UUID
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/workflow/{workflowId}:
+    get:
+      summary: GetWorkflowResult
+      operationId: getWorkflowResult
+      tags:
+        - Workflow
+      parameters:
+        - in: path
+          name: workflowId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowResultResponse'
+
+components:
+  requestBodies:
+    WorkflowStartRequest:
+      description: Запрос на запуск workflow
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WorkflowStartRequest'
+  schemas:
+    WorkflowStartRequest:
+      type: object
+      required:
+        - workflowConfigCode
+      properties:
+        workflowConfigCode:
+          type: string
+          description: Конфигурация WF
+          example: "employer-signin"
+
+    WorkflowResultResponse:
+      type: object
+      properties:
+        workflowId:
+          type: string
+        status:
+          type: string
+          enum: [ RUNNING, COMPLETED, FAILED, TERMINATED, UNKNOWN ]
+        resultData:
+          type: object
+          additionalProperties: true
+        error:
+          type: string
